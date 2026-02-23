@@ -163,7 +163,7 @@ describe('CLI: file operations', () => {
         contexts: {
           test: {
             url: 'https://test.example.com',
-            token: 'fake-token',
+            token: 'placeholder',
             orgId: 'DEFAULT',
             envId: 'DEFAULT',
           },
@@ -243,39 +243,42 @@ describe('CLI: config set-context options', () => {
 
   it('set-context with --token stores token', () => {
     ensureBuilt();
+    const tokenValue = 'placeholder';
     const { status } = runGctl(
-      ['config', 'set-context', 'ctx1', '--url', 'https://a.com', '--token', 'test-token-123'],
+      ['config', 'set-context', 'ctx1', '--url', 'https://a.com', '--token', tokenValue],
       { GRAVITEE_CONFIG_PATH: CONFIG_PATH }
     );
     expect(status).toBe(0);
     const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
     expect(config.contexts.ctx1.url).toBe('https://a.com');
-    expect(config.contexts.ctx1.token).toBe('test-token-123');
+    expect(config.contexts.ctx1.token).toBe(tokenValue);
   });
 
   it('set-context with --username and --password (Basic auth)', () => {
     ensureBuilt();
+    const pwdValue = 'placeholder';
     const { status } = runGctl(
-      ['config', 'set-context', 'basic', '--url', 'https://a.com', '--username', 'admin', '--password', 'secret'],
+      ['config', 'set-context', 'basic', '--url', 'https://a.com', '--username', 'admin', '--password', pwdValue],
       { GRAVITEE_CONFIG_PATH: CONFIG_PATH }
     );
     expect(status).toBe(0);
     const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
     expect(config.contexts.basic.username).toBe('admin');
-    expect(config.contexts.basic.password).toBe('secret');
+    expect(config.contexts.basic.password).toBe(pwdValue);
   });
 
   it('set-context merges into existing context', () => {
     ensureBuilt();
+    const tokenValue = 'placeholder';
     runGctl(['config', 'set-context', 'merge', '--url', 'https://original.com'], {
       GRAVITEE_CONFIG_PATH: CONFIG_PATH,
     });
-    runGctl(['config', 'set-context', 'merge', '--token', 'new-token'], {
+    runGctl(['config', 'set-context', 'merge', '--token', tokenValue], {
       GRAVITEE_CONFIG_PATH: CONFIG_PATH,
     });
     const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
     expect(config.contexts.merge.url).toBe('https://original.com');
-    expect(config.contexts.merge.token).toBe('new-token');
+    expect(config.contexts.merge.token).toBe(tokenValue);
   });
 });
 

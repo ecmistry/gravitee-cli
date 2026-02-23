@@ -4,14 +4,60 @@ A CLI tool for the [Gravitee APIM Management API v2](https://gravitee-io-labs.gi
 
 ## Installation
 
+### Prerequisites
+
+- **Node.js** ≥ 20
+
+### Option 1: npm (when published)
+
+Install globally:
+
 ```bash
 npm install -g gravitee-cli
 ```
 
-Or use locally with `npx`:
+Or run without installing via `npx`:
 
 ```bash
 npx gravitee-cli apis list
+```
+
+### Option 2: From source
+
+Clone and build:
+
+```bash
+git clone https://github.com/ecmistry/gravitee-cli.git
+cd gravitee-cli
+npm install
+npm run build
+```
+
+**Run the CLI** – choose one:
+
+- **Link globally** (install `gctl` on your PATH):
+  ```bash
+  npm link
+  ```
+
+- **Run directly** from the project directory:
+  ```bash
+  node dist/index.js apis list
+  # or
+  ./dist/index.js apis list
+  ```
+
+- **Add to PATH** – add this to your shell profile (`.bashrc`, `.zshrc`, etc.):
+  ```bash
+  export PATH="/path/to/gravitee-cli/dist:$PATH"
+  alias gctl="node /path/to/gravitee-cli/dist/index.js"
+  ```
+
+### Verify installation
+
+```bash
+gctl --version
+gctl --help
 ```
 
 ## Quick Start

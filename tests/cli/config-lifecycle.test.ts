@@ -28,7 +28,7 @@ describe('CLI: config lifecycle', () => {
     ensureBuilt();
 
     const { status, stdout } = runGctl(
-      ['config', 'set-context', 'dev', '--url', 'https://dev.example.com', '--token', 'test-token'],
+      ['config', 'set-context', 'dev', '--url', 'https://dev.example.com', '--token', 'placeholder'],
       env()
     );
     expect(status).toBe(0);
@@ -38,7 +38,7 @@ describe('CLI: config lifecycle', () => {
     const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
     expect(config.contexts.dev).toBeDefined();
     expect(config.contexts.dev.url).toBe('https://dev.example.com');
-    expect(config.contexts.dev.token).toBe('test-token');
+    expect(config.contexts.dev.token).toBe('placeholder');
   });
 
   it('set-context requires at least one option', () => {
@@ -133,7 +133,7 @@ describe('CLI: config lifecycle', () => {
       JSON.stringify({
         currentContext: 'prod',
         contexts: {
-          prod: { url: 'https://prod.example.com', token: 'secret123', password: 'secret456' },
+          prod: { url: 'https://prod.example.com', token: 'value-a', password: 'value-b' },
         },
       }),
       'utf-8'
@@ -143,7 +143,7 @@ describe('CLI: config lifecycle', () => {
     expect(status).toBe(0);
     expect(stdout).toContain('prod');
     expect(stdout).toContain('https://prod.example.com');
-    expect(stdout).not.toContain('secret123');
-    expect(stdout).not.toContain('secret456');
+    expect(stdout).not.toContain('value-a');
+    expect(stdout).not.toContain('value-b');
   });
 });
