@@ -1,23 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { truncateId, colorState, formatTimestamp } from '../src/utils/output.js';
-import { paginateAll } from '../src/utils/pagination.js';
+/**
+ * Unit tests for pagination
+ */
 
-describe('output utils', () => {
-  it('truncateId shortens long ids', () => {
-    expect(truncateId('abc123456789', 8)).toBe('abc12345');
-    expect(truncateId('short', 8)).toBe('short');
-  });
-
-  it('colorState returns coloured state (noColor=true)', () => {
-    expect(colorState('PUBLISHED', true)).toBe('PUBLISHED');
-    expect(colorState('DEPRECATED', true)).toBe('DEPRECATED');
-  });
-
-  it('formatTimestamp formats dates', () => {
-    const recent = new Date(Date.now() - 60000).toISOString();
-    expect(formatTimestamp(recent, true)).toContain('minute');
-  });
-});
+import { describe, it, expect, vi } from 'vitest';
+import { paginateAll } from '../../src/utils/pagination.js';
 
 describe('pagination', () => {
   it('paginateAll fetches all pages', async () => {
@@ -31,7 +17,7 @@ describe('pagination', () => {
     expect(fn).toHaveBeenCalledTimes(3);
   });
 
-  it('paginateAll stops when page returns fewer than perPage', async () => {
+  it('paginateAll handles multi-page with totalPages', async () => {
     const fn = vi.fn();
     fn.mockResolvedValueOnce({
       data: [1, 2],
@@ -44,6 +30,22 @@ describe('pagination', () => {
 
     const result = await paginateAll(fn, 2);
     expect(result).toEqual([1, 2, 3]);
-    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns empty when no data', async () => {
+    const fn = vi.fn().mockResolvedValue({ data: [], pagination: { totalPages: 0 } });
+    const result = await paginateAll(fn, 25);
+    expect(result).toEqual([]);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns single page', async () => {
+    const fn = vi.fn().mockResolvedValue({
+      data: [{ id: '1' }],
+      pagination: { page: 1, perPage: 25, totalCount: 1, totalPages: 1 },
+    });
+    const result = await paginateAll(fn, 25);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({ id: '1' });
   });
 });

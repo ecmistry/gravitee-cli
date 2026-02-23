@@ -40,10 +40,12 @@ export function renderTable(
   rows: string[][],
   options?: { colWidths?: number[] }
 ): void {
+  const numCols = head.length;
+  const colWidths = options?.colWidths ?? Array(numCols).fill(Math.floor(80 / numCols));
   const table = new Table({
     head: head.map((h) => chalk.bold(h)),
-    colWidths: options?.colWidths,
-    style: { head: [], border: ['gray'] },
+    colWidths,
+    style: { head: [], border: [] },
   });
   rows.forEach((r) => table.push(r));
   console.log(table.toString());
@@ -52,7 +54,7 @@ export function renderTable(
 export function renderKeyValue(data: Record<string, unknown>, noColor = false): void {
   const table = new Table({
     colWidths: [20, 60],
-    style: { head: [], border: ['gray'] },
+    style: { head: [], border: [] },
   });
   for (const [k, v] of Object.entries(data)) {
     let val = v === null || v === undefined ? '-' : String(v);

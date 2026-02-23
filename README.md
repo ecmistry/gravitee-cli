@@ -184,12 +184,27 @@ gctl apis export my-api-id --file api.json
 gctl apis import --file api.json
 ```
 
+## Testing
+
+```bash
+npm run build
+npm run test:run
+```
+
+See [TESTING.md](TESTING.md) for details. To run integration tests against a real Gravitee instance:
+
+```bash
+GRAVITEE_TEST_URL="https://your-apim.demo.gravitee.io" \
+GRAVITEE_TEST_TOKEN="Bearer your-token" \
+npm run test:integration
+```
+
 ## Contributing
 
 1. Fork and clone
 2. `npm install`
 3. `npm run build`
-4. `npm test`
+4. `npm run test:run`
 5. Submit a PR
 
 ## License

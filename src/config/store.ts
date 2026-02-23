@@ -1,25 +1,32 @@
 /**
  * Read/write config at ~/.gravitee/config.json
  * Uses fs for sync operations (CLI needs immediate config access)
+ * Override with GRAVITEE_CONFIG_PATH env var for testing.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GraviteeConfig, GraviteeContext } from './types.js';
 
-const GRAVITEE_DIR = path.join(
-  process.env.HOME || process.env.USERPROFILE || '.',
-  '.gravitee'
-);
-const CONFIG_PATH = path.join(GRAVITEE_DIR, 'config.json');
+function getConfigPathValue(): string {
+  if (process.env.GRAVITEE_CONFIG_PATH) {
+    return process.env.GRAVITEE_CONFIG_PATH;
+  }
+  const dir = path.join(
+    process.env.HOME || process.env.USERPROFILE || '.',
+    '.gravitee'
+  );
+  return path.join(dir, 'config.json');
+}
 
 export function getConfigPath(): string {
-  return CONFIG_PATH;
+  return getConfigPathValue();
 }
 
 export function loadConfig(): GraviteeConfig | null {
   try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf-8');
+    const configPath = getConfigPathValue();
+    const raw = fs.readFileSync(configPath, 'utf-8');
     return JSON.parse(raw) as GraviteeConfig;
   } catch {
     return null;
@@ -27,10 +34,12 @@ export function loadConfig(): GraviteeConfig | null {
 }
 
 export function saveConfig(config: GraviteeConfig): void {
-  if (!fs.existsSync(GRAVITEE_DIR)) {
-    fs.mkdirSync(GRAVITEE_DIR, { recursive: true });
+  const configPath = getConfigPathValue();
+  const dir = path.dirname(configPath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), 'utf-8');
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
 }
 
 export function getContext(name: string): GraviteeContext | null {
