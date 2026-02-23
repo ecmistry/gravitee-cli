@@ -27,8 +27,8 @@ npx gravitee-cli apis list
 Clone and build:
 
 ```bash
-git clone https://github.com/ecmistry/gravitee-cli.git
-cd gravitee-cli
+git clone https://github.com/gravitee-io-labs/gravitee-cli-2026.git
+cd gravitee-cli-2026
 npm install
 npm run build
 ```
